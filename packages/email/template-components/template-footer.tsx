@@ -66,8 +66,8 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
         <Text className="my-8 text-muted-foreground text-sm">
           Firmavyn · Nexovyn, marca comercial de Tyche Nexus Holding S.L. · NIF B44920353
           <br />
-          Canet d'en Berenguer (Valencia), España ·{' '}
-          <Link href="https://firmavyn.nexovyn.es/legal/privacidad.html">Privacidad</Link>
+          Torrejón de la Calzada (Madrid), España ·{' '}
+          <Link href="https://firma.nexovyn.es/legal/privacidad.html">Privacidad</Link>
         </Text>
       )}
     </Section>
