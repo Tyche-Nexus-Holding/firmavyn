@@ -32,11 +32,11 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
       {isDocument && !branding.brandingHidePoweredBy && (
         <Text className="my-4 text-base text-muted-foreground">
           <Trans>
-            This document was sent using{' '}
-            <Link className="text-primary" href="https://documen.so/mail-footer">
-              Documenso
+            Este documento se ha enviado con{' '}
+            <Link className="text-primary" href="https://firmavyn.nexovyn.es">
+              Firmavyn
             </Link>
-            .
+            , la firma electrónica de Nexovyn.
           </Trans>
         </Text>
       )}
@@ -64,9 +64,10 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
 
       {!branding.brandingEnabled && (
         <Text className="my-8 text-muted-foreground text-sm">
-          Documenso, Inc.
+          Firmavyn · Nexovyn, marca comercial de Tyche Nexus Holding S.L. · NIF B44920353
           <br />
-          2261 Market Street, #5211, San Francisco, CA 94114, USA
+          Canet d'en Berenguer (Valencia), España ·{' '}
+          <Link href="https://firmavyn.nexovyn.es/legal/privacidad.html">Privacidad</Link>
         </Text>
       )}
     </Section>

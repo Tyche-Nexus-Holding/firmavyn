@@ -15,6 +15,7 @@ import { UAParser } from 'ua-parser-js';
 import { renderSVG } from 'uqr';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
+import { FIRMAVYN_PDF_FOOTER_LINE } from '../../constants/firmavyn';
 import { APP_I18N_OPTIONS } from '../../constants/i18n';
 import { getSignatureFontFamily } from '../../constants/pdf';
 import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
@@ -813,6 +814,20 @@ export async function renderCertificate({
     });
     page.add(footerText);
 
+    // Firmavyn: identifica al prestador (Nexovyn, Tyche Nexus Holding S.L.) en cada página.
+    page.add(
+      new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        width: pageWidth - margin * 2,
+        align: 'right',
+        text: FIRMAVYN_PDF_FOOTER_LINE,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      }),
+    );
+
     page.add(group);
     stage.add(page);
 
@@ -840,6 +855,20 @@ export async function renderCertificate({
       fill: textMutedForegroundLight,
     });
     page.add(overflowFooterText);
+
+    // Firmavyn: identifica al prestador (Nexovyn, Tyche Nexus Holding S.L.) en cada página.
+    page.add(
+      new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        width: pageWidth - margin * 2,
+        align: 'right',
+        text: FIRMAVYN_PDF_FOOTER_LINE,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      }),
+    );
 
     page.add(brandingGroup);
     stage.add(page);

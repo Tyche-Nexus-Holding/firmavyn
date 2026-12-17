@@ -1,6 +1,7 @@
 import { env } from '@documenso/lib/utils/env';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import { SignatureLevel, type TSignatureLevel } from '../types/signature-level';
+import { FIRMAVYN_LEGAL_PATHS } from './firmavyn';
 
 export const APP_DOCUMENT_UPLOAD_SIZE_LIMIT = Number(env('NEXT_PUBLIC_DOCUMENT_SIZE_UPLOAD_LIMIT')) || 50;
 
@@ -46,12 +47,12 @@ export const NEXT_PUBLIC_SIGNING_CONTACT_INFO = () =>
   env('NEXT_PUBLIC_SIGNING_CONTACT_INFO') ?? NEXT_PUBLIC_WEBAPP_URL();
 
 export const NEXT_PUBLIC_TERMS_OF_SERVICE_URL = () =>
-  env('NEXT_PUBLIC_TERMS_OF_SERVICE_URL') ?? (IS_DOCUMENSO_CLOUD() ? 'https://documen.so/terms' : undefined);
+  env('NEXT_PUBLIC_TERMS_OF_SERVICE_URL') ?? FIRMAVYN_LEGAL_PATHS.terms;
 
 export const NEXT_PUBLIC_PRIVACY_POLICY_URL = () =>
-  env('NEXT_PUBLIC_PRIVACY_POLICY_URL') ?? (IS_DOCUMENSO_CLOUD() ? 'https://documen.so/privacy' : undefined);
+  env('NEXT_PUBLIC_PRIVACY_POLICY_URL') ?? FIRMAVYN_LEGAL_PATHS.privacy;
 
-export const NEXT_PUBLIC_IMPRINT_URL = () => env('NEXT_PUBLIC_IMPRINT_URL');
+export const NEXT_PUBLIC_IMPRINT_URL = () => env('NEXT_PUBLIC_IMPRINT_URL') ?? FIRMAVYN_LEGAL_PATHS.imprint;
 
 export const NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER = () =>
   env('NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER') === 'true';

@@ -15,6 +15,7 @@ import { match, P } from 'ts-pattern';
 import { UAParser } from 'ua-parser-js';
 
 import { DOCUMENT_STATUS } from '../../constants/document';
+import { FIRMAVYN_PDF_FOOTER_LINE } from '../../constants/firmavyn';
 import { APP_I18N_OPTIONS } from '../../constants/i18n';
 import { RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLog } from '../../types/document-audit-logs';
@@ -628,6 +629,20 @@ export async function renderAuditLogs({
     });
     page.add(footerText);
 
+    // Firmavyn: identifica al prestador (Nexovyn, Tyche Nexus Holding S.L.) en cada página.
+    page.add(
+      new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        width: pageWidth - margin * 2,
+        align: 'right',
+        text: FIRMAVYN_PDF_FOOTER_LINE,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      }),
+    );
+
     page.add(pageGroup);
 
     // Add branding on the last page if there is space.
@@ -672,6 +687,20 @@ export async function renderAuditLogs({
       fill: textMutedForegroundLight,
     });
     page.add(overflowFooterText);
+
+    // Firmavyn: identifica al prestador (Nexovyn, Tyche Nexus Holding S.L.) en cada página.
+    page.add(
+      new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        width: pageWidth - margin * 2,
+        align: 'right',
+        text: FIRMAVYN_PDF_FOOTER_LINE,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      }),
+    );
 
     page.add(brandingGroup);
     stage.add(page);
