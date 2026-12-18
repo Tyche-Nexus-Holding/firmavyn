@@ -9,7 +9,13 @@ import type { Prisma } from '@prisma/client';
 import { Hono } from 'hono';
 
 import type { HonoEnv } from '../../router';
-import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest, resolveFileUploadUserId } from './files.helpers';
+import {
+  BLOCKED_TOKEN_FILE_STATUSES,
+  checkEnvelopeFileAccess,
+  handleEnvelopeItemFileRequest,
+  resolveFileUploadUserId,
+  validateTokenEnvelopeAccess,
+} from './files.helpers';
 import {
   ZGetEnvelopeItemFileDownloadRequestParamsSchema,
   ZGetEnvelopeItemFileRequestParamsSchema,
@@ -238,10 +244,15 @@ export const filesRoute = new Hono<HonoEnv>()
     sValidator('param', ZGetEnvelopeItemFileTokenRequestParamsSchema),
     async (c) => {
       const { token, envelopeItemId } = c.req.valid('param');
+      const isQrToken = token.startsWith('qr_');
 
-      let envelopeWhereQuery: Prisma.EnvelopeItemWhereUniqueInput = {
+      let envelopeWhereQuery: Prisma.EnvelopeItemWhereInput = {
         id: envelopeItemId,
         envelope: {
+          deletedAt: null,
+          status: {
+            notIn: BLOCKED_TOKEN_FILE_STATUSES,
+          },
           recipients: {
             some: {
               token,
@@ -250,25 +261,55 @@ export const filesRoute = new Hono<HonoEnv>()
         },
       };
 
-      if (token.startsWith('qr_')) {
+      if (isQrToken) {
         envelopeWhereQuery = {
           id: envelopeItemId,
           envelope: {
+            deletedAt: null,
+            status: {
+              notIn: BLOCKED_TOKEN_FILE_STATUSES,
+            },
             qrToken: token,
           },
         };
       }
 
-      const envelopeItem = await prisma.envelopeItem.findUnique({
+      const envelopeItem = await prisma.envelopeItem.findFirst({
         where: envelopeWhereQuery,
         include: {
-          envelope: true,
+          envelope: {
+            include: {
+              recipients: isQrToken
+                ? false
+                : {
+                    where: {
+                      token,
+                    },
+                  },
+            },
+          },
           documentData: true,
         },
       });
 
       if (!envelopeItem) {
         return c.json({ error: 'Envelope item not found' }, 404);
+      }
+
+      const recipient =
+        !isQrToken && Array.isArray(envelopeItem.envelope.recipients)
+          ? envelopeItem.envelope.recipients[0]
+          : null;
+
+      const deniedResponse = await validateTokenEnvelopeAccess({
+        c,
+        token,
+        envelope: envelopeItem.envelope,
+        recipient,
+      });
+
+      if (deniedResponse) {
+        return deniedResponse;
       }
 
       if (!envelopeItem.documentData) {
@@ -290,10 +331,15 @@ export const filesRoute = new Hono<HonoEnv>()
     sValidator('param', ZGetEnvelopeItemFileTokenDownloadRequestParamsSchema),
     async (c) => {
       const { token, envelopeItemId, version } = c.req.valid('param');
+      const isQrToken = token.startsWith('qr_');
 
-      let envelopeWhereQuery: Prisma.EnvelopeItemWhereUniqueInput = {
+      let envelopeWhereQuery: Prisma.EnvelopeItemWhereInput = {
         id: envelopeItemId,
         envelope: {
+          deletedAt: null,
+          status: {
+            notIn: BLOCKED_TOKEN_FILE_STATUSES,
+          },
           recipients: {
             some: {
               token,
@@ -302,25 +348,55 @@ export const filesRoute = new Hono<HonoEnv>()
         },
       };
 
-      if (token.startsWith('qr_')) {
+      if (isQrToken) {
         envelopeWhereQuery = {
           id: envelopeItemId,
           envelope: {
+            deletedAt: null,
+            status: {
+              notIn: BLOCKED_TOKEN_FILE_STATUSES,
+            },
             qrToken: token,
           },
         };
       }
 
-      const envelopeItem = await prisma.envelopeItem.findUnique({
+      const envelopeItem = await prisma.envelopeItem.findFirst({
         where: envelopeWhereQuery,
         include: {
-          envelope: true,
+          envelope: {
+            include: {
+              recipients: isQrToken
+                ? false
+                : {
+                    where: {
+                      token,
+                    },
+                  },
+            },
+          },
           documentData: true,
         },
       });
 
       if (!envelopeItem) {
         return c.json({ error: 'Envelope item not found' }, 404);
+      }
+
+      const recipient =
+        !isQrToken && Array.isArray(envelopeItem.envelope.recipients)
+          ? envelopeItem.envelope.recipients[0]
+          : null;
+
+      const deniedResponse = await validateTokenEnvelopeAccess({
+        c,
+        token,
+        envelope: envelopeItem.envelope,
+        recipient,
+      });
+
+      if (deniedResponse) {
+        return deniedResponse;
       }
 
       if (!envelopeItem.documentData) {

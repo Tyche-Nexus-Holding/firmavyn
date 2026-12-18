@@ -146,3 +146,24 @@ export const fileUploadRateLimit = createRateLimit({
   max: 20,
   window: '1m',
 });
+
+// ---- SMS Verification (Tier 1 - Critical, billable SMS) ----
+
+export const requestSmsVerificationIpRateLimit = createRateLimit({
+  action: 'sms.request-verification.ip',
+  max: 15,
+  window: '15m',
+});
+
+export const requestSmsVerificationPhoneRateLimit = createRateLimit({
+  action: 'sms.request-verification.phone',
+  max: 5,
+  globalMax: 15,
+  window: '1h',
+});
+
+export const requestSmsVerificationDailyGlobalRateLimit = createRateLimit({
+  action: 'sms.request-verification.daily-global',
+  max: 500,
+  window: '1d',
+});

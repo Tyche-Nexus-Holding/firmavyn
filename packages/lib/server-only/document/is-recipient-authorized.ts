@@ -7,6 +7,7 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuth, TDocumentAuthMethods } from '../../types/document-auth';
 import { DocumentAuth } from '../../types/document-auth';
 import type { TAuthenticationResponseJSONSchema } from '../../types/webauthn';
+import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { getAuthenticatorOptions } from '../../utils/authenticator';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
 import { validateTwoFactorTokenFromEmail } from '../2fa/email/validate-2fa-token-from-email';
@@ -32,6 +33,7 @@ type IsRecipientAuthorizedOptions = {
    * using the user ID.
    */
   authOptions?: TDocumentAuthMethods;
+  requestMetadata?: RequestMetadata;
 };
 
 const getUserByEmail = async (email: string) => {
@@ -57,6 +59,7 @@ export const isRecipientAuthorized = async ({
   recipient,
   userId,
   authOptions,
+  requestMetadata,
 }: IsRecipientAuthorizedOptions): Promise<boolean> => {
   const { derivedRecipientAccessAuth, derivedRecipientActionAuth } = extractDocumentAuthMethods({
     documentAuth: documentAuthOptions,
@@ -168,6 +171,7 @@ export const isRecipientAuthorized = async ({
       return await verifySmsVerification({
         recipientId: recipient.id,
         code,
+        requestMetadata,
       });
     })
     .with({ type: DocumentAuth.EXPLICIT_NONE }, () => {

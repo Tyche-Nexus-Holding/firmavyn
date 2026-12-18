@@ -1,6 +1,7 @@
 import type { SmsProvider, SmsSendResult } from './sms-provider';
 
 const BREVO_SMS_ENDPOINT = 'https://api.brevo.com/v3/transactionalSMS/send';
+const BREVO_SMS_TIMEOUT_MS = 10_000;
 
 export const BREVO_DEFAULT_SMS_SENDER = 'Firmavyn';
 
@@ -47,6 +48,7 @@ export const createBrevoSmsProvider = ({
           content: text,
           type: 'transactional',
         }),
+        signal: AbortSignal.timeout(BREVO_SMS_TIMEOUT_MS),
       });
     } catch {
       return { ok: false, error: 'SMS provider unavailable' };

@@ -175,6 +175,14 @@ export const updateEnvelopeRecipients = async ({
           },
         });
 
+        if ((originalRecipient.phone || null) !== (updatedRecipient.phone || null)) {
+          await tx.smsVerificationOtp.deleteMany({
+            where: {
+              recipientId: updatedRecipient.id,
+            },
+          });
+        }
+
         // Clear all fields if the recipient role is changed to a type that cannot have fields.
         if (
           originalRecipient.role !== updatedRecipient.role &&

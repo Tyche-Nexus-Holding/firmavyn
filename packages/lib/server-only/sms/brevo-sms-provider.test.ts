@@ -31,6 +31,7 @@ describe('BrevoSmsProvider', () => {
     expect(request.method).toBe('POST');
     expect(request.headers['api-key']).toBe('test-key');
     expect(request.headers['content-type']).toBe('application/json');
+    expect(request.signal).toBeInstanceOf(AbortSignal);
     expect(JSON.parse(request.body)).toEqual({
       sender: BREVO_DEFAULT_SMS_SENDER,
       recipient: '34600123168',

@@ -4,6 +4,7 @@ import type { SmsProvider, SmsSendResult } from './sms-provider';
 
 const ZADARMA_SMS_ENDPOINT = 'https://api.zadarma.com/v1/sms/send/';
 const ZADARMA_SMS_METHOD = '/v1/sms/send/';
+const ZADARMA_SMS_TIMEOUT_MS = 10_000;
 
 type ZadarmaSmsProviderOptions = {
   apiKey: string;
@@ -76,6 +77,7 @@ export const createZadarmaSmsProvider = ({
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: query,
+        signal: AbortSignal.timeout(ZADARMA_SMS_TIMEOUT_MS),
       });
     } catch {
       return { ok: false, error: 'SMS provider unavailable' };

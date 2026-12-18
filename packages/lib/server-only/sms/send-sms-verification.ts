@@ -1,22 +1,44 @@
 import { prisma } from '@documenso/prisma';
 import type { SmsVerificationOtp } from '@prisma/client';
+import { DocumentStatus, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { DocumentAuth } from '../../types/document-auth';
-import { maskPhoneNumber } from '../../universal/sms';
+import type { RequestMetadata } from '../../universal/extract-request-metadata';
+import { isAllowedSmsPhonePrefix, maskPhoneNumber } from '../../universal/sms';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
+import { assertRecipientNotExpired } from '../../utils/recipients';
+import { assertRateLimit } from '../rate-limit/rate-limit-middleware';
+import {
+  requestSmsVerificationDailyGlobalRateLimit,
+  requestSmsVerificationPhoneRateLimit,
+} from '../rate-limit/rate-limits';
 import { canUseFixedFakeSmsOtpCode, FAKE_SMS_OTP_CODE, isFakeSmsProvider } from './fake-sms-provider';
 import { getSmsProvider } from './get-sms-provider';
-import { createSmsOtpMessage, generateSmsOtpCode, hashSmsOtpCode } from './otp-code';
+import { createSmsOtpMessage, generateSmsOtpCode, hashSmsOtpCode, hashSmsPhoneNumber } from './otp-code';
 import { reserveSmsOtpSend, SMS_OTP_EXPIRATION_MINUTES, SMS_OTP_RESEND_SECONDS } from './otp-policy';
 import type { SmsProvider, SmsSendResult } from './sms-provider';
 import { getSmsUsagePeriod, getSmsVerificationPlan, isExtraSmsContract, SMS_EXTRA_PRICE_CENTS } from './sms-usage';
 
+export const DEFAULT_SMS_MAX_MONTHLY_PER_ORG = 500;
+export const DEFAULT_SMS_MAX_MONTHLY_GLOBAL = 5_000;
+
+const parsePositiveIntEnv = (rawValue: string | undefined, fallback: number): number => {
+  if (!rawValue) {
+    return fallback;
+  }
+
+  const parsed = Number.parseInt(rawValue, 10);
+
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
+
 export type SendSmsVerificationOptions = {
   recipientToken: string;
   provider?: SmsProvider;
+  requestMetadata?: RequestMetadata;
   now?: Date;
 };
 
@@ -25,6 +47,7 @@ type SmsSendReservation = {
   recipientEmail: string;
   recipientName: string;
   recipientPhone: string;
+  recipientPhoneHash: string;
   envelopeId: string;
   teamId: number;
   previousOtp: SmsVerificationOtp | null;
@@ -33,6 +56,7 @@ type SmsSendReservation = {
 export const sendSmsVerification = async ({
   recipientToken,
   provider = getSmsProvider(),
+  requestMetadata,
   now = new Date(),
 }: SendSmsVerificationOptions) => {
   const code = isFakeSmsProvider(provider) && canUseFixedFakeSmsOtpCode() ? FAKE_SMS_OTP_CODE : generateSmsOtpCode();
@@ -45,6 +69,8 @@ export const sendSmsVerification = async ({
     codeHash: hash,
     codeSalt: salt,
     expiresAt,
+    period,
+    requestMetadata,
     now,
   });
 
@@ -62,7 +88,7 @@ export const sendSmsVerification = async ({
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, { message: sendResult.error || 'SMS provider failed' });
   }
 
-  const result = await recordSmsVerificationSend({ reservation, period, now });
+  const result = await recordSmsVerificationSend({ reservation, period, requestMetadata, now });
 
   return {
     success: true,
@@ -77,15 +103,19 @@ const reserveSmsVerificationSend = async ({
   codeHash,
   codeSalt,
   expiresAt,
+  period,
+  requestMetadata,
   now,
 }: {
   recipientToken: string;
   codeHash: string;
   codeSalt: string;
   expiresAt: Date;
+  period: string;
+  requestMetadata?: RequestMetadata;
   now: Date;
 }): Promise<SmsSendReservation> => {
-  return await prisma.$transaction(async (tx) => {
+  const reservation = await prisma.$transaction(async (tx) => {
     const recipientReference = await tx.recipient.findFirst({
       where: { token: recipientToken },
       select: { id: true },
@@ -117,9 +147,23 @@ const reserveSmsVerificationSend = async ({
       },
     });
 
-    if (!recipient) {
+    if (!recipient || recipient.envelope.deletedAt !== null) {
       throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
     }
+
+    if (recipient.envelope.status !== DocumentStatus.PENDING) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Envelope must be pending to request SMS verification',
+      });
+    }
+
+    if (recipient.signingStatus !== SigningStatus.NOT_SIGNED) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Recipient has already completed or rejected signing',
+      });
+    }
+
+    assertRecipientNotExpired(recipient);
 
     const { derivedRecipientActionAuth } = extractDocumentAuthMethods({
       documentAuth: recipient.envelope.authOptions,
@@ -139,6 +183,63 @@ const reserveSmsVerificationSend = async ({
     if (!recipient.phone) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, { message: 'Recipient phone number is missing' });
     }
+
+    if (!isAllowedSmsPhonePrefix(recipient.phone)) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Destination phone country prefix is not allowed',
+      });
+    }
+
+    const maxMonthlyPerOrg = parsePositiveIntEnv(
+      process.env.SMS_MAX_MONTHLY_PER_ORG,
+      DEFAULT_SMS_MAX_MONTHLY_PER_ORG,
+    );
+    const maxMonthlyGlobal = parsePositiveIntEnv(
+      process.env.SMS_MAX_MONTHLY_GLOBAL,
+      DEFAULT_SMS_MAX_MONTHLY_GLOBAL,
+    );
+
+    const [orgUsage, globalUsage] = await Promise.all([
+      tx.smsVerificationMonthlyUsage.aggregate({
+        where: {
+          period,
+          team: {
+            organisationId: recipient.envelope.team.organisationId,
+          },
+        },
+        _sum: { smsCount: true },
+      }),
+      tx.smsVerificationMonthlyUsage.aggregate({
+        where: { period },
+        _sum: { smsCount: true },
+      }),
+    ]);
+
+    if ((orgUsage._sum.smsCount ?? 0) >= maxMonthlyPerOrg) {
+      throw new AppError(AppErrorCode.LIMIT_EXCEEDED, {
+        message: 'Organisation monthly SMS verification limit exceeded',
+      });
+    }
+
+    if ((globalUsage._sum.smsCount ?? 0) >= maxMonthlyGlobal) {
+      throw new AppError(AppErrorCode.LIMIT_EXCEEDED, {
+        message: 'Global monthly SMS verification limit exceeded',
+      });
+    }
+
+    const phoneHash = hashSmsPhoneNumber(recipient.phone);
+    const ip = requestMetadata?.ipAddress ?? 'unknown';
+
+    const phoneRateLimit = await requestSmsVerificationPhoneRateLimit.check({
+      ip,
+      identifier: phoneHash,
+    });
+    assertRateLimit(phoneRateLimit);
+
+    const dailyGlobalRateLimit = await requestSmsVerificationDailyGlobalRateLimit.check({
+      ip: 'global',
+    });
+    assertRateLimit(dailyGlobalRateLimit);
 
     const previousOtp = recipient.smsVerificationOtp;
     const sendReservation = reserveSmsOtpSend({
@@ -164,6 +265,7 @@ const reserveSmsVerificationSend = async ({
         recipientId: recipient.id,
         codeHash,
         codeSalt,
+        phoneHash,
         expiresAt,
         attemptCount: sendReservation.state.attemptCount,
         sendCount: sendReservation.state.sendCount,
@@ -172,6 +274,7 @@ const reserveSmsVerificationSend = async ({
       update: {
         codeHash,
         codeSalt,
+        phoneHash,
         expiresAt,
         attemptCount: sendReservation.state.attemptCount,
         sendCount: sendReservation.state.sendCount,
@@ -185,11 +288,14 @@ const reserveSmsVerificationSend = async ({
       recipientEmail: recipient.email,
       recipientName: recipient.name,
       recipientPhone: recipient.phone,
+      recipientPhoneHash: phoneHash,
       envelopeId: recipient.envelopeId,
       teamId: recipient.envelope.teamId,
       previousOtp,
     };
   });
+
+  return reservation;
 };
 
 const compensateSmsVerificationSend = async ({
@@ -226,6 +332,7 @@ const compensateSmsVerificationSend = async ({
         data: {
           codeHash: reservation.previousOtp.codeHash,
           codeSalt: reservation.previousOtp.codeSalt,
+          phoneHash: reservation.previousOtp.phoneHash,
           expiresAt: reservation.previousOtp.expiresAt,
           attemptCount: reservation.previousOtp.attemptCount,
           sendCount: reservation.previousOtp.sendCount,
@@ -248,10 +355,12 @@ const compensateSmsVerificationSend = async ({
 const recordSmsVerificationSend = async ({
   reservation,
   period,
+  requestMetadata,
   now,
 }: {
   reservation: SmsSendReservation;
   period: string;
+  requestMetadata?: RequestMetadata;
   now: Date;
 }) => {
   return await prisma.$transaction(async (tx) => {
@@ -304,6 +413,7 @@ const recordSmsVerificationSend = async ({
       data: createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACTION_AUTH_SMS_SENT,
         envelopeId: reservation.envelopeId,
+        requestMetadata,
         data: {
           recipientEmail: reservation.recipientEmail,
           recipientName: reservation.recipientName,

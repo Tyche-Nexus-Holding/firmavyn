@@ -698,6 +698,7 @@ model SmsVerificationOtp {
 
   codeHash     String
   codeSalt     String
+  phoneHash    String?
   expiresAt    DateTime
   attemptCount Int       @default(0)
   sendCount    Int       @default(0)
