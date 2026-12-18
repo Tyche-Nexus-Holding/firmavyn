@@ -3,6 +3,7 @@ import {
   NEXT_PUBLIC_PRIVACY_POLICY_URL,
   NEXT_PUBLIC_TERMS_OF_SERVICE_URL,
 } from '@documenso/lib/constants/app';
+import { FIRMAVYN_SOURCE_CODE_URL, FIRMAVYN_UPSTREAM_URL } from '@documenso/lib/constants/firmavyn';
 import { cn } from '@documenso/ui/lib/utils';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@documenso/ui/primitives/dropdown-menu';
 import { msg } from '@lingui/core/macro';
@@ -76,7 +77,10 @@ const getPublicLegalLinks = () => {
   const links = [
     termsUrl ? { label: msg`Terms of Service`, href: termsUrl } : null,
     privacyUrl ? { label: msg`Privacy Policy`, href: privacyUrl } : null,
-    imprintUrl ? { label: msg`Imprint`, href: imprintUrl } : null,
+    imprintUrl ? { label: msg`Aviso legal`, href: imprintUrl } : null,
+    // AGPL-3.0: enlace visible al código fuente y aviso de que Firmavyn se basa en Documenso.
+    { label: msg`Código fuente`, href: FIRMAVYN_SOURCE_CODE_URL },
+    { label: msg`Basado en Documenso`, href: FIRMAVYN_UPSTREAM_URL },
   ];
 
   return links.filter((link) => link !== null);

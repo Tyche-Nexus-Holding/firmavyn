@@ -176,6 +176,7 @@ export const signEnvelopeFieldRoute = procedure
       field,
       userId: user?.id,
       authOptions,
+      requestMetadata: metadata.requestMetadata,
     });
 
     const assistant = recipient.role === RecipientRole.ASSISTANT ? recipient : undefined;

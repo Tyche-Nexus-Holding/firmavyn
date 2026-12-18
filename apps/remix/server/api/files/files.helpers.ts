@@ -1,4 +1,7 @@
 import { getOptionalNonEmbedSession } from '@documenso/auth/server/lib/session/embed-session-restrictions';
+import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
+import { isRecipientAuthorized } from '@documenso/lib/server-only/document/is-recipient-authorized';
+import { isRecipientExpired } from '@documenso/lib/utils/recipients';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { generatePartialSignedPdf } from '@documenso/lib/server-only/pdf/generate-partial-signed-pdf';
@@ -8,6 +11,8 @@ import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.serv
 import { prisma } from '@documenso/prisma';
 import {
   type DocumentDataType,
+  type Envelope,
+  type Recipient,
   DocumentStatus,
   type EnvelopeType,
   EnvelopeType as EnvelopeTypeEnum,
@@ -314,4 +319,68 @@ export const checkEnvelopeFileAccess = async ({
   }
 
   return false;
+};
+
+export const BLOCKED_TOKEN_FILE_STATUSES: DocumentStatus[] = [
+  DocumentStatus.DRAFT,
+  DocumentStatus.CANCELLED,
+];
+
+type ValidateTokenEnvelopeAccessOptions = {
+  c: Context<HonoEnv>;
+  token: string;
+  envelope: {
+    deletedAt: Date | null;
+    status: DocumentStatus;
+    authOptions: Envelope['authOptions'];
+  };
+  recipient?: {
+    id: number;
+    email: string;
+    envelopeId: string;
+    authOptions: Recipient['authOptions'];
+    expiresAt: Date | null;
+  } | null;
+};
+
+/**
+ * Validates envelope state, expiration and ACCESS auth for token-based PDF/file routes.
+ * Returns an HTTP error Response when access must be denied, or `null` when allowed.
+ */
+export const validateTokenEnvelopeAccess = async ({
+  c,
+  token,
+  envelope,
+  recipient,
+}: ValidateTokenEnvelopeAccessOptions): Promise<Response | null> => {
+  if (envelope.deletedAt !== null || BLOCKED_TOKEN_FILE_STATUSES.includes(envelope.status)) {
+    return c.json({ error: 'Not found' }, 404);
+  }
+
+  if (token.startsWith('qr_')) {
+    return null;
+  }
+
+  if (!recipient) {
+    return c.json({ error: 'Not found' }, 404);
+  }
+
+  if (isRecipientExpired(recipient)) {
+    return c.json({ error: 'Recipient signing window has expired' }, 403);
+  }
+
+  const { user } = await getOptionalSession(c);
+
+  const isAuthorized = await isRecipientAuthorized({
+    type: 'ACCESS',
+    documentAuthOptions: envelope.authOptions,
+    recipient,
+    userId: user?.id,
+  });
+
+  if (!isAuthorized) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  return null;
 };

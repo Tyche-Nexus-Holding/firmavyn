@@ -190,6 +190,17 @@ export const setDocumentRecipients = async ({
 
         const recipientId = upsertedRecipient.id;
 
+        if (
+          recipient._persisted &&
+          (recipient._persisted.phone || null) !== (upsertedRecipient.phone || null)
+        ) {
+          await tx.smsVerificationOtp.deleteMany({
+            where: {
+              recipientId,
+            },
+          });
+        }
+
         // Clear all fields if the recipient role is changed to a type that cannot have fields.
         if (
           recipient._persisted &&

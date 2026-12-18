@@ -5,6 +5,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 
 import type { HonoEnv } from '../../../router';
+import { BLOCKED_TOKEN_FILE_STATUSES, validateTokenEnvelopeAccess } from '../files.helpers';
 import { handleEnvelopeItemPdfRequest } from './get-envelope-item-pdf';
 
 const route = new Hono<HonoEnv>();
@@ -30,12 +31,18 @@ route.get(
       return c.json({ error: 'Not found' }, 404);
     }
 
+    const isQrToken = token.startsWith('qr_');
+
     // Recipient token based query.
     let envelopeItemWhereQuery: Prisma.EnvelopeItemWhereInput = {
       id: envelopeItemId,
       documentDataId,
       envelope: {
         id: envelopeId,
+        deletedAt: null,
+        status: {
+          notIn: BLOCKED_TOKEN_FILE_STATUSES,
+        },
         recipients: {
           some: {
             token,
@@ -45,12 +52,16 @@ route.get(
     };
 
     // QR token based query.
-    if (token.startsWith('qr_')) {
+    if (isQrToken) {
       envelopeItemWhereQuery = {
         id: envelopeItemId,
         documentDataId,
         envelope: {
           id: envelopeId,
+          deletedAt: null,
+          status: {
+            notIn: BLOCKED_TOKEN_FILE_STATUSES,
+          },
           qrToken: token,
         },
       };
@@ -61,11 +72,38 @@ route.get(
       where: envelopeItemWhereQuery,
       include: {
         documentData: true,
+        envelope: {
+          include: {
+            recipients: isQrToken
+              ? false
+              : {
+                  where: {
+                    token,
+                  },
+                },
+          },
+        },
       },
     });
 
     if (!envelopeItem) {
       return c.json({ error: 'Not found' }, 404);
+    }
+
+    const recipient =
+      !isQrToken && Array.isArray(envelopeItem.envelope.recipients)
+        ? envelopeItem.envelope.recipients[0]
+        : null;
+
+    const deniedResponse = await validateTokenEnvelopeAccess({
+      c,
+      token,
+      envelope: envelopeItem.envelope,
+      recipient,
+    });
+
+    if (deniedResponse) {
+      return deniedResponse;
     }
 
     return await handleEnvelopeItemPdfRequest({

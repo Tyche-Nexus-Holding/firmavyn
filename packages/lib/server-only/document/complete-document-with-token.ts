@@ -29,6 +29,7 @@ import { mapSecondaryIdToDocumentId, unsafeBuildEnvelopeIdQuery } from '../../ut
 import { getRecipientsInActiveSigningStep, isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
 import { assertRecipientNotExpired, isRecipientBefore } from '../../utils/recipients';
 import { getIsRecipientsTurnToSign } from '../recipient/get-is-recipient-turn';
+import { hashSmsPhoneNumber } from '../sms/otp-code';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 import { isRecipientAuthorized } from './is-recipient-authorized';
@@ -154,7 +155,7 @@ export const completeDocumentWithToken = async ({
   }
 
   // Check ACCESS AUTH 2FA validation during document completion
-  const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
+  const { derivedRecipientAccessAuth, derivedRecipientActionAuth } = extractDocumentAuthMethods({
     documentAuth: envelope.authOptions,
     recipientAuth: recipient.authOptions,
   });
@@ -319,6 +320,31 @@ export const completeDocumentWithToken = async ({
   }
 
   await prisma.$transaction(async (tx) => {
+    if (derivedRecipientActionAuth.includes(DocumentAuth.SMS)) {
+      const currentRecipient = await tx.recipient.findUnique({
+        where: { id: recipient.id },
+        select: {
+          phone: true,
+          smsVerificationOtp: true,
+        },
+      });
+
+      const otp = currentRecipient?.smsVerificationOtp;
+      const isSmsVerifiedForCurrentPhone = Boolean(
+        currentRecipient?.phone &&
+          otp?.verifiedAt &&
+          otp.verifiedAt.getTime() <= otp.expiresAt.getTime() &&
+          otp.phoneHash &&
+          otp.phoneHash === hashSmsPhoneNumber(currentRecipient.phone),
+      );
+
+      if (!isSmsVerifiedForCurrentPhone) {
+        throw new AppError(AppErrorCode.UNAUTHORIZED, {
+          message: 'SMS verification is required before completing this document',
+        });
+      }
+    }
+
     // Conditional update so two concurrent completion requests can't both
     // proceed: only the request that transitions the recipient to SIGNED
     // continues, the loser sees a count of 0 and aborts.

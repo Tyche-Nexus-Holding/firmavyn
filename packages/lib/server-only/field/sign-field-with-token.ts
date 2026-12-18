@@ -181,6 +181,7 @@ export const signFieldWithToken = async ({
     field,
     userId,
     authOptions,
+    requestMetadata,
   });
 
   const documentMeta = await prisma.documentMeta.findFirst({

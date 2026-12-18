@@ -3,6 +3,7 @@ import { FieldType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TRecipientActionAuth } from '../../types/document-auth';
+import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { isRecipientAuthorized } from './is-recipient-authorized';
 
 export type ValidateFieldAuthOptions = {
@@ -11,6 +12,7 @@ export type ValidateFieldAuthOptions = {
   field: Field;
   userId?: number;
   authOptions?: TRecipientActionAuth;
+  requestMetadata?: RequestMetadata;
 };
 
 /**
@@ -24,9 +26,10 @@ export const validateFieldAuth = async ({
   field,
   userId,
   authOptions,
+  requestMetadata,
 }: ValidateFieldAuthOptions) => {
   // Override all non-signature fields to not require any auth.
-  if (field.type !== FieldType.SIGNATURE) {
+  if (field.type !== FieldType.SIGNATURE && field.type !== FieldType.FREE_SIGNATURE) {
     return undefined;
   }
 
@@ -36,6 +39,7 @@ export const validateFieldAuth = async ({
     recipient,
     userId,
     authOptions,
+    requestMetadata,
   });
 
   if (!isValid) {

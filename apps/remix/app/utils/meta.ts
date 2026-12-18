@@ -3,11 +3,11 @@ import { i18n, type MessageDescriptor } from '@lingui/core';
 
 export const appMetaTags = (title?: MessageDescriptor) => {
   const description =
-    'Join Documenso, the open signing infrastructure, and get a 10x better signing experience. Pricing starts at $30/mo. forever! Sign in now and enjoy a faster, smarter, and more beautiful document signing process. Integrates with your favorite tools, customizable, and expandable. Support our mission and become a part of our open-source community.';
+    'Firmavyn, la firma electrónica de Nexovyn: envía contratos y documentos para firmar desde el móvil o el ordenador, con certificado de firma e informe de auditoría. Plan gratis y plan Básico desde 4,99 €/mes.';
 
   return [
     {
-      title: title ? `${i18n._(title)} - Documenso` : 'Documenso',
+      title: title ? `${i18n._(title)} - Firmavyn` : 'Firmavyn',
     },
     {
       name: 'description',
@@ -15,12 +15,11 @@ export const appMetaTags = (title?: MessageDescriptor) => {
     },
     {
       name: 'keywords',
-      content:
-        'Documenso, open source, DocuSign alternative, document signing, open signing infrastructure, open-source community, fast signing, beautiful signing, smart templates',
+      content: 'Firmavyn, Nexovyn, firma electrónica, firmar contratos, firma digital, firma online, eIDAS, España',
     },
     {
       name: 'author',
-      content: 'Documenso, Inc.',
+      content: 'Nexovyn (Tyche Nexus Holding S.L.)',
     },
     {
       name: 'robots',
@@ -28,7 +27,7 @@ export const appMetaTags = (title?: MessageDescriptor) => {
     },
     {
       property: 'og:title',
-      content: 'Documenso - The Open Source DocuSign Alternative',
+      content: 'Firmavyn - Firma electrónica de Nexovyn',
     },
     {
       property: 'og:description',
@@ -48,7 +47,7 @@ export const appMetaTags = (title?: MessageDescriptor) => {
     },
     {
       name: 'twitter:site',
-      content: '@documenso',
+      content: '@nexovyn',
     },
     {
       name: 'twitter:description',

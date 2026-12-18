@@ -9,6 +9,25 @@ export type SmsOtpAttemptState = {
 };
 
 export type SmsOtpAttemptResult = 'valid' | 'incorrect' | 'expired' | 'too-many-attempts';
+export type SmsOtpAttemptBlockReason = 'expired' | 'too-many-attempts' | null;
+
+export const getSmsOtpAttemptBlockReason = ({
+  state,
+  now = new Date(),
+}: {
+  state: SmsOtpAttemptState;
+  now?: Date;
+}): SmsOtpAttemptBlockReason => {
+  if (state.attemptCount >= SMS_OTP_MAX_ATTEMPTS) {
+    return 'too-many-attempts';
+  }
+
+  if (state.expiresAt.getTime() <= now.getTime()) {
+    return 'expired';
+  }
+
+  return null;
+};
 
 export const evaluateSmsOtpAttempt = ({
   state,
@@ -19,12 +38,10 @@ export const evaluateSmsOtpAttempt = ({
   isCodeValid: boolean;
   now?: Date;
 }): SmsOtpAttemptResult => {
-  if (state.attemptCount >= SMS_OTP_MAX_ATTEMPTS) {
-    return 'too-many-attempts';
-  }
+  const blockReason = getSmsOtpAttemptBlockReason({ state, now });
 
-  if (state.expiresAt.getTime() <= now.getTime()) {
-    return 'expired';
+  if (blockReason) {
+    return blockReason;
   }
 
   return isCodeValid ? 'valid' : 'incorrect';

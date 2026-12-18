@@ -1,38 +1,74 @@
-export const getIpAddress = (req: Request) => {
-  // Check for forwarded headers first (common in proxy setups)
-  const forwarded = req.headers.get('x-forwarded-for');
+export type GetIpAddressOptions = {
+  trustCloudflareIp?: boolean;
+  trustedProxyCount?: number;
+};
 
-  if (forwarded) {
-    // x-forwarded-for can contain multiple IPs, take the first one
-    return forwarded.split(',')[0].trim();
+const parseTrustedProxyCount = (rawValue: string | undefined): number => {
+  if (!rawValue) {
+    return 1;
   }
 
-  // Check for real IP header (used by some proxies)
-  const realIp = req.headers.get('x-real-ip');
+  const parsed = Number.parseInt(rawValue, 10);
+
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+};
+
+const extractTrustedForwardedIp = (forwardedHeader: string, trustedProxyCount: number): string | null => {
+  const parts = forwardedHeader
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+
+  if (parts.length === 0) {
+    return null;
+  }
+
+  // Proxies append the connecting peer IP at the end of X-Forwarded-For.
+  // Never blindly take index 0, which is attacker-controlled.
+  const index = Math.max(0, parts.length - trustedProxyCount);
+
+  return parts[index] ?? null;
+};
+
+export const getIpAddress = (req: Request, options?: GetIpAddressOptions) => {
+  const env = typeof process !== 'undefined' ? process.env : undefined;
+  const trustCloudflareIp = options?.trustCloudflareIp ?? env?.TRUST_CLOUDFLARE_IP === 'true';
+  const trustedProxyCount = options?.trustedProxyCount ?? parseTrustedProxyCount(env?.TRUSTED_PROXY_COUNT);
+
+  if (trustCloudflareIp) {
+    const cfConnectingIp = req.headers.get('cf-connecting-ip')?.trim();
+
+    if (cfConnectingIp) {
+      return cfConnectingIp;
+    }
+
+    const trueClientIp = req.headers.get('true-client-ip')?.trim();
+
+    if (trueClientIp) {
+      return trueClientIp;
+    }
+  }
+
+  const realIp = req.headers.get('x-real-ip')?.trim();
 
   if (realIp) {
     return realIp;
   }
 
-  // Check for client IP header
-  const clientIp = req.headers.get('x-client-ip');
+  const forwarded = req.headers.get('x-forwarded-for');
+
+  if (forwarded) {
+    const trustedForwardedIp = extractTrustedForwardedIp(forwarded, trustedProxyCount);
+
+    if (trustedForwardedIp) {
+      return trustedForwardedIp;
+    }
+  }
+
+  const clientIp = req.headers.get('x-client-ip')?.trim();
 
   if (clientIp) {
     return clientIp;
-  }
-
-  // Check for CF-Connecting-IP (Cloudflare)
-  const cfConnectingIp = req.headers.get('cf-connecting-ip');
-
-  if (cfConnectingIp) {
-    return cfConnectingIp;
-  }
-
-  // Check for True-Client-IP (Akamai and Cloudflare)
-  const trueClientIp = req.headers.get('true-client-ip');
-
-  if (trueClientIp) {
-    return trueClientIp;
   }
 
   throw new Error('No IP address found');

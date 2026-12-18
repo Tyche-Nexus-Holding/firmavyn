@@ -733,6 +733,10 @@ msgid "{user} validated a 2FA token for the document"
 msgstr "{user} validated a 2FA token for the document"
 
 #: packages/lib/utils/document-audit-logs.ts
+msgid "{user} verified the SMS code"
+msgstr "{user} verified the SMS code"
+
+#: packages/lib/utils/document-audit-logs.ts
 #: packages/lib/utils/document-audit-logs.ts
 msgid "{user} viewed the document"
 msgstr "{user} viewed the document"
@@ -744,6 +748,10 @@ msgstr "{user}'s remote signature was applied"
 #: packages/lib/utils/document-audit-logs.ts
 msgid "{user}'s signing provider authentication failed"
 msgstr "{user}'s signing provider authentication failed"
+
+#: packages/lib/utils/document-audit-logs.ts
+msgid "{user}'s SMS verification failed"
+msgstr "{user}'s SMS verification failed"
 
 #: apps/remix/app/components/tables/internal-audit-log-table.tsx
 #: packages/lib/server-only/pdf/render-audit-logs.ts
@@ -934,6 +942,10 @@ msgstr "<0>Require passkey</0> - The recipient must have an account and passkey 
 msgid "<0>Require password</0> - The recipient must have an account and password configured via their settings, the password will be verified during signing"
 msgstr "<0>Require password</0> - The recipient must have an account and password configured via their settings, the password will be verified during signing"
 
+#: packages/ui/components/recipient/recipient-action-auth-select.tsx
+msgid "<0>Require SMS code</0> - Send a 6-digit code to the recipient's phone"
+msgstr "<0>Require SMS code</0> - Send a 6-digit code to the recipient's phone"
+
 #: packages/ui/components/document/document-signature-settings-tooltip.tsx
 msgid "<0>Typed</0> - A signature that is typed using a keyboard."
 msgstr "<0>Typed</0> - A signature that is typed using a keyboard."
@@ -1052,6 +1064,10 @@ msgstr "500 Internal Server Error"
 msgid "6 months"
 msgstr "6 months"
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "6-digit SMS code"
+msgstr "6-digit SMS code"
+
 #: apps/remix/app/components/dialogs/token-create-dialog.tsx
 msgid "7 days"
 msgstr "7 days"
@@ -1127,6 +1143,10 @@ msgstr "A new member has joined your organization {organisationName}"
 #: apps/remix/app/routes/_unauthenticated+/check-email.tsx
 msgid "A password reset email has been sent, if you have an account you should see it in your inbox shortly."
 msgstr "A password reset email has been sent, if you have an account you should see it in your inbox shortly."
+
+#: packages/lib/client-only/hooks/use-editor-recipients.ts
+msgid "A phone number is required for SMS verification"
+msgstr "A phone number is required for SMS verification"
 
 #: packages/email/template-components/template-recipient-removed-by-admin.tsx
 #: packages/lib/jobs/definitions/emails/send-admin-recipient-removed-emails.handler.ts
@@ -2454,6 +2474,11 @@ msgstr "Authorise your signature with your signing provider in the popup window"
 msgid "Automatically sign fields"
 msgstr "Automatically sign fields"
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+#: packages/ui/components/recipient/recipient-action-auth-select.tsx
+msgid "Available on the Basic plan"
+msgstr "Available on the Basic plan"
+
 #: apps/remix/app/components/forms/avatar-image.tsx
 msgid "Avatar"
 msgstr "Avatar"
@@ -2461,6 +2486,10 @@ msgstr "Avatar"
 #: apps/remix/app/components/forms/avatar-image.tsx
 msgid "Avatar Updated"
 msgstr "Avatar Updated"
+
+#: apps/remix/app/components/general/public-legal-links.tsx
+msgid "Aviso legal"
+msgstr "Aviso legal"
 
 #: apps/remix/app/routes/_authenticated+/t.$teamUrl+/settings.general.tsx
 msgid "Awaiting email confirmation"
@@ -2510,6 +2539,10 @@ msgstr "Backup codes"
 #: apps/remix/app/components/general/admin-site-banner-section.tsx
 msgid "Banner Updated"
 msgstr "Banner Updated"
+
+#: apps/remix/app/components/general/public-legal-links.tsx
+msgid "Basado en Documenso"
+msgstr "Basado en Documenso"
 
 #: apps/remix/app/components/forms/branding-preferences-form.tsx
 msgid "Base background colour."
@@ -2817,6 +2850,7 @@ msgstr "Can't find someone?"
 #: apps/remix/app/components/general/document-signing/document-signing-auth-passkey.tsx
 #: apps/remix/app/components/general/document-signing/document-signing-auth-passkey.tsx
 #: apps/remix/app/components/general/document-signing/document-signing-auth-password.tsx
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
 #: apps/remix/app/components/general/document-signing/document-signing-auto-sign.tsx
 #: apps/remix/app/components/general/document-signing/document-signing-complete-dialog.tsx
 #: apps/remix/app/components/general/document-signing/document-signing-form.tsx
@@ -3116,6 +3150,14 @@ msgstr "Client secret is required"
 #: packages/ui/primitives/sheet.tsx
 msgid "Close"
 msgstr "Close"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Code not valid"
+msgstr "Code not valid"
+
+#: apps/remix/app/components/general/public-legal-links.tsx
+msgid "Código fuente"
+msgstr "Código fuente"
 
 #: apps/remix/app/components/general/document-signing/document-signing-page-view-v2.tsx
 msgid "Collapse sidebar"
@@ -5767,6 +5809,10 @@ msgstr "Enter one of your backup codes to continue."
 msgid "Enter Text"
 msgstr "Enter Text"
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Enter the 6-digit code"
+msgstr "Enter the 6-digit code"
+
 #: apps/remix/app/components/forms/2fa/two-factor-code-dialog.tsx
 msgid "Enter the code from your authenticator app to continue."
 msgstr "Enter the code from your authenticator app to continue."
@@ -5982,6 +6028,10 @@ msgstr "Error uploading file"
 #: apps/remix/app/components/general/app-command-menu.tsx
 msgid "esc"
 msgstr "esc"
+
+#: packages/email/template-components/template-footer.tsx
+msgid "Este documento se ha enviado con <0>Firmavyn</0>, la firma electrónica de Nexovyn."
+msgstr "Este documento se ha enviado con <0>Firmavyn</0>, la firma electrónica de Nexovyn."
 
 #: apps/remix/app/components/general/webhook-logs-sheet.tsx
 #: apps/remix/app/routes/_authenticated+/t.$teamUrl+/settings.webhooks.$id._index.tsx
@@ -6873,7 +6923,6 @@ msgid "Important: What This Means"
 msgstr "Important: What This Means"
 
 #: apps/remix/app/components/forms/signup.tsx
-#: apps/remix/app/components/general/public-legal-links.tsx
 msgid "Imprint"
 msgstr "Imprint"
 
@@ -8996,6 +9045,10 @@ msgstr "Personal Account"
 msgid "Personal Inbox"
 msgstr "Personal Inbox"
 
+#: apps/remix/app/components/general/envelope-editor/recipient-row.tsx
+msgid "Phone number in E.164 format, for example +34600123168"
+msgstr "Phone number in E.164 format, for example +34600123168"
+
 #: apps/remix/app/components/forms/editor/editor-field-checkbox-form.tsx
 #: packages/ui/primitives/document-flow/field-items-advanced-settings/checkbox-field.tsx
 msgid "Pick a number"
@@ -9542,6 +9595,10 @@ msgstr "Reauthentication is required to sign this field"
 msgid "Reauthorise and retry"
 msgstr "Reauthorize and retry"
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-dialog.tsx
+msgid "Receive a 6-digit code by SMS"
+msgstr "Receive a 6-digit code by SMS"
+
 #: packages/ui/components/recipient/recipient-role-select.tsx
 msgid "Receives copy"
 msgstr "Receives copy"
@@ -9614,6 +9671,10 @@ msgid "Recipient expired email"
 msgstr "Recipient expired email"
 
 #: packages/lib/utils/document-audit-logs.ts
+msgid "Recipient failed SMS verification"
+msgstr "Recipient failed SMS verification"
+
+#: packages/lib/utils/document-audit-logs.ts
 msgid "Recipient failed to validate a 2FA token for the document"
 msgstr "Recipient failed to validate a 2FA token for the document"
 
@@ -9621,6 +9682,10 @@ msgstr "Recipient failed to validate a 2FA token for the document"
 #: packages/ui/primitives/document-flow/field-item.tsx
 msgid "Recipient ID:"
 msgstr "Recipient ID:"
+
+#: apps/remix/app/components/general/envelope-editor/recipient-row.tsx
+msgid "Recipient phone number"
+msgstr "Recipient phone number"
 
 #: packages/lib/utils/document-audit-logs.ts
 msgid "Recipient rejected the document"
@@ -9679,6 +9744,10 @@ msgstr "Recipient updated"
 #: packages/lib/utils/document-audit-logs.ts
 msgid "Recipient validated a 2FA token for the document"
 msgstr "Recipient validated a 2FA token for the document"
+
+#: packages/lib/utils/document-audit-logs.ts
+msgid "Recipient verified the SMS code"
+msgstr "Recipient verified the SMS code"
 
 #: packages/lib/utils/document-audit-logs.ts
 msgid "Recipient viewed the document"
@@ -10017,6 +10086,10 @@ msgstr "Reports"
 msgid "Request"
 msgstr "Request"
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Request another code in {secondsUntilRetry} seconds"
+msgstr "Request another code in {secondsUntilRetry} seconds"
+
 #: apps/remix/app/routes/_unauthenticated+/organisation.sso.confirmation.$token.tsx
 msgid "Requesting Organisation"
 msgstr "Requesting Organization"
@@ -10036,6 +10109,10 @@ msgstr "Require passkey"
 #: packages/lib/constants/document-auth.ts
 msgid "Require password"
 msgstr "Require password"
+
+#: packages/lib/constants/document-auth.ts
+msgid "Require SMS code"
+msgstr "Require SMS code"
 
 #: packages/ui/primitives/document-flow/field-items-advanced-settings/checkbox-field.tsx
 #: packages/ui/primitives/document-flow/field-items-advanced-settings/dropdown-field.tsx
@@ -10072,6 +10149,10 @@ msgstr "Resend"
 #: apps/remix/app/components/general/document-signing/access-auth-2fa-form.tsx
 msgid "Resend code"
 msgstr "Resend code"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Resend code by SMS"
+msgstr "Resend code by SMS"
 
 #: apps/remix/app/components/general/verify-email-banner.tsx
 msgid "Resend Confirmation Email"
@@ -10698,6 +10779,10 @@ msgstr "Send a test email using this transport to verify the configuration."
 msgid "Send a test webhook with sample data to verify your integration is working correctly."
 msgstr "Send a test webhook with sample data to verify your integration is working correctly."
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Send code by SMS"
+msgstr "Send code by SMS"
+
 #: apps/remix/app/components/forms/send-confirmation-email.tsx
 msgid "Send confirmation email"
 msgstr "Send confirmation email"
@@ -11306,6 +11391,26 @@ msgstr "Site Settings"
 #: apps/remix/app/components/dialogs/ai-recipient-detection-dialog.tsx
 msgid "Skip"
 msgstr "Skip"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-dialog.tsx
+msgid "SMS"
+msgstr "SMS"
+
+#: apps/remix/app/routes/_internal+/[__htmltopdf]+/certificate.tsx
+#: packages/lib/server-only/pdf/generate-certificate-pdf.ts
+msgid "SMS code verification"
+msgstr "SMS code verification"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "SMS could not be sent"
+msgstr "SMS could not be sent"
+
+#. placeholder {0}: data.phoneNumber
+#: packages/lib/utils/document-audit-logs.ts
+#: packages/lib/utils/document-audit-logs.ts
+#: packages/lib/utils/document-audit-logs.ts
+msgid "SMS verification code sent to {0}"
+msgstr "SMS verification code sent to {0}"
 
 #: apps/remix/app/components/dialogs/envelope-distribute-dialog.tsx
 #: apps/remix/app/components/general/envelope-editor/envelope-editor-fields-page.tsx
@@ -12177,6 +12282,10 @@ msgstr "The authentication methods required for recipients to sign the signature
 msgid "The authentication methods required for recipients to view the document."
 msgstr "The authentication methods required for recipients to view the document."
 
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "The code is incorrect, expired, or has exceeded the maximum number of attempts"
+msgstr "The code is incorrect, expired, or has exceeded the maximum number of attempts"
+
 #: apps/remix/app/components/general/admin-site-banner-section.tsx
 msgid "The content to show in the banner, HTML is allowed"
 msgstr "The content to show in the banner, HTML is allowed"
@@ -12392,6 +12501,10 @@ msgstr "The image must be smaller than 5MB."
 #: apps/remix/app/components/general/admin-license-card.tsx
 msgid "The license key has been copied to your clipboard"
 msgstr "The license key has been copied to your clipboard"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "The maximum of 3 SMS sends has been reached"
+msgstr "The maximum of 3 SMS sends has been reached"
 
 #. placeholder {0}: form.watch('name')
 #. placeholder {1}: form.watch('email')
@@ -12854,8 +12967,8 @@ msgid "This document was created using a direct link."
 msgstr "This document was created using a direct link."
 
 #: packages/email/template-components/template-footer.tsx
-msgid "This document was sent using <0>Documenso</0>."
-msgstr "This document was sent using <0>Documenso</0>."
+#~ msgid "This document was sent using <0>Documenso</0>."
+#~ msgstr "This document was sent using <0>Documenso</0>."
 
 #: apps/remix/app/components/dialogs/envelope-duplicate-dialog.tsx
 msgid "This document will be duplicated."
@@ -13372,6 +13485,10 @@ msgstr "Try a longer range."
 #: apps/remix/app/components/general/envelope-signing/envelope-signing-csc-status.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Try again later"
+msgstr "Try again later"
 
 #: apps/remix/app/components/dialogs/ai-features-enable-dialog.tsx
 msgid "Turn on AI detection to automatically find recipients and fields in your documents. AI providers do not retain your data for training."
@@ -13928,6 +14045,10 @@ msgstr "Use a duration with a unit, e.g. 5m, 1h, or 24h"
 msgid "Use a unique window for each rate limit"
 msgstr "Use a unique window for each rate limit"
 
+#: packages/lib/types/sms.ts
+msgid "Use an international phone number in E.164 format"
+msgstr "Use an international phone number in E.164 format"
+
 #: apps/remix/app/components/dialogs/token-create-dialog.tsx
 msgid "Use API tokens to authenticate with the Documenso API."
 msgstr "Use API tokens to authenticate with the Documenso API."
@@ -14058,6 +14179,10 @@ msgstr "Verification email sent successfully."
 #: apps/remix/app/components/general/document-signing/access-auth-2fa-form.tsx
 msgid "Verify & Complete"
 msgstr "Verify & Complete"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Verify and sign"
+msgstr "Verify and sign"
 
 #: apps/remix/app/components/dialogs/organisation-email-domain-records-dialog.tsx
 msgid "Verify Domain"
@@ -14316,6 +14441,10 @@ msgstr "Visible to the document owner in the audit log."
 #: apps/remix/app/components/general/analytics/analytics-overview-cards.tsx
 msgid "vs. previous period"
 msgstr "vs. previous period"
+
+#: apps/remix/app/components/general/document-signing/document-signing-auth-sms.tsx
+msgid "Wait 60 seconds before requesting another code"
+msgstr "Wait 60 seconds before requesting another code"
 
 #: apps/remix/app/components/general/stack-avatars-with-tooltip.tsx
 msgid "Waiting"
@@ -15750,6 +15879,10 @@ msgid "You validated a 2FA token for the document"
 msgstr "You validated a 2FA token for the document"
 
 #: packages/lib/utils/document-audit-logs.ts
+msgid "You verified the SMS code"
+msgstr "You verified the SMS code"
+
+#: packages/lib/utils/document-audit-logs.ts
 #: packages/lib/utils/document-audit-logs.ts
 msgid "You viewed the document"
 msgstr "You viewed the document"
@@ -16179,6 +16312,10 @@ msgstr "Your signing provider returned no usable credentials for this account. C
 #: apps/remix/app/components/embed/embed-recipient-expired.tsx
 msgid "Your signing window for this document has expired. Please contact the sender for a new invitation."
 msgstr "Your signing window for this document has expired. Please contact the sender for a new invitation."
+
+#: packages/lib/utils/document-audit-logs.ts
+msgid "Your SMS verification failed"
+msgstr "Your SMS verification failed"
 
 #: apps/remix/app/components/forms/support-ticket-form.tsx
 msgid "Your support request has been submitted. We'll get back to you soon!"

@@ -1,6 +1,9 @@
-import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 
 export const generateSmsOtpCode = (): string => randomInt(0, 1_000_000).toString().padStart(6, '0');
+
+export const hashSmsPhoneNumber = (phone: string): string =>
+  createHash('sha256').update(phone.trim()).digest('hex');
 
 export const hashSmsOtpCode = (code: string, salt = randomBytes(16).toString('hex')) => ({
   hash: scryptSync(code, salt, 32).toString('hex'),
